@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photo Frame Generator | Elevate Your Memories</title>
+  <meta name="description" content="Generate gorgeous high-quality framed photos instantly. Upload, customize spacing, select from premium artistic borders, and download client-side.">
+  
+  <!-- Premium Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Main Application Wrapper -->
+  <div class="app-container">
+    
+    <!-- Premium Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo-container">
+          <img src="logo.png" alt="RSC Manama Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <h1>Photo Frame Generator</h1>
+          <p>Powered by RSC Manama</p>
+        </div>
+      </div>
+      
+      <!-- Live Step Progress Tracker -->
+      <nav class="step-tracker" id="stepTracker">
+        <div class="step-node active" data-step="1" id="node-1">
+          <span class="step-number">1</span>
+          <span class="step-label">Upload</span>
+        </div>
+        <div class="step-connector" id="conn-1"></div>
+        <div class="step-node" data-step="2" id="node-2">
+          <span class="step-number">2</span>
+          <span class="step-label">Select Frame</span>
+        </div>
+        <div class="step-connector" id="conn-2"></div>
+        <div class="step-node" data-step="3" id="node-3">
+          <span class="step-number">3</span>
+          <span class="step-label">Preview</span>
+        </div>
+        <div class="step-connector" id="conn-3"></div>
+        <div class="step-node" data-step="4" id="node-4">
+          <span class="step-number">4</span>
+          <span class="step-label">Download</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <!-- Error Alert Toast -->
+      <div class="error-toast" id="errorToast">
+        <span class="error-message" id="errorMessage">Invalid file format. Please upload JPG, PNG, or WEBP.</span>
+        <button class="toast-close" id="closeToast">×</button>
+      </div>
+
+      <!-- Left Workspace / Card Box -->
+      <section class="generator-card card">
+        
+        <!-- STEP 1: UPLOAD AREA -->
+        <div class="step-section active" id="section-step1">
+          <div class="step-header">
+            <h2>Step 1: Upload Your Image</h2>
+            <p>Select a beautiful photograph to frame. All file processing is performed locally on your device.</p>
+          </div>
+          
+          <div class="drag-drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp" class="file-input-hidden" />
+            <div class="upload-graphic">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bounce-icon">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h3>Drag & drop your photo here</h3>
+            <p class="separator">or</p>
+            <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+            <p class="file-formats">Supports JPG, PNG, and WEBP formats (Max 15MB)</p>
+          </div>
+        </div>
+
+        <!-- STEP 2: SELECT FRAME GALLERY -->
+        <div class="step-section" id="section-step2">
+          <div class="step-header">
+            <h2>Step 2: Choose Frame Border</h2>
+            <p>Pick one of our premium artistic frames below. The preview will generate instantly.</p>
+          </div>
+
+          <div class="frames-grid" id="framesGrid">
+            <!-- Dynamically populated via frames.js -->
+          </div>
+
+          <div class="step-actions">
+            <button class="btn btn-secondary" id="backTo1">Back</button>
+            <button class="btn btn-primary" id="nextTo3" disabled>Proceed to Preview</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: PREVIEW & CUSTOMIZE -->
+        <div class="step-section" id="section-step3">
+          <div class="step-header">
+            <h2>Step 3: Preview & Fine-Tune</h2>
+            <p>Position and scale your photo within the frame. Slide or drag to fit perfectly.</p>
+          </div>
+
+          <div class="preview-layout">
+            <!-- Left Side: Interactive Preview Display -->
+            <div class="preview-viewport-wrapper">
+              <div class="preview-viewport" id="previewViewport">
+                <canvas id="previewCanvas"></canvas>
+                <!-- Loading indicator overlay -->
+                <div class="canvas-loader" id="canvasLoader">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Customization Sidebar -->
+            <div class="customizer-sidebar">
+              <div class="control-group-title">Image Position & Spacing</div>
+              
+              <!-- Auto Fitting Buttons -->
+              <div class="fit-modes">
+                <button class="btn btn-outline active" id="btnFill">Fill Frame</button>
+                <button class="btn btn-outline" id="btnFit">Fit Frame</button>
+                <button class="btn btn-outline" id="btnResetPos">Reset Center</button>
+              </div>
+
+              <!-- Zoom Slider -->
+              <div class="control-item">
+                <div class="control-label">
+                  <span>Zoom Image</span>
+                  <span class="control-val" id="zoomVal">100%</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" id="sliderZoom" min="0.1" max="4.0" step="0.01" value="1.0" class="premium-slider" />
+                </div>
+              </div>
+
+              <!-- Offset X Slider -->
+              <div class="control-item">
+                <div class="control-label">
+                  <span>Horizontal Adjust (X)</span>
+                  <span class="control-val" id="offsetXVal">0px</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" id="sliderOffsetX" min="-500" max="500" step="1" value="0" class="premium-slider" />
+                </div>
+              </div>
+
+              <!-- Offset Y Slider -->
+              <div class="control-item">
+                <div class="control-label">
+                  <span>Vertical Adjust (Y)</span>
+                  <span class="control-val" id="offsetYVal">0px</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" id="sliderOffsetY" min="-500" max="500" step="1" value="0" class="premium-slider" />
+                </div>
+              </div>
+
+              <!-- Polaroid Caption Text input (Only shows for Polaroid Frame) -->
+              <div class="control-item hidden" id="polaroidTextInputGroup">
+                <div class="control-label">
+                  <span>Polaroid Caption text</span>
+                </div>
+                <div class="input-container">
+                  <input type="text" id="polaroidText" placeholder="Write a memory..." maxlength="32" class="premium-input" />
+                </div>
+              </div>
+
+              <div class="tip-card">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tip-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <p>Drag the photo directly inside the preview frame to easily pan the position.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button class="btn btn-secondary" id="backTo2">Change Frame</button>
+            <button class="btn btn-success" id="btnGoToDownload">Proceed to Download</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: DOWNLOAD EXPORT -->
+        <div class="step-section" id="section-step4">
+          <div class="step-header">
+            <h2>Step 4: Save Framed Image</h2>
+            <p>Your high-resolution artwork is compiled and ready to save. Click below to download.</p>
+          </div>
+
+          <div class="final-card">
+            <div class="final-preview-container">
+              <img id="finalImgPreview" class="final-img-preview" alt="Your finalized framed photo" />
+            </div>
+
+            <div class="download-action-card">
+              <h3>High Quality PNG Export</h3>
+              <p>Generated at high-resolution (1200 × 1200 px), suitable for printing and social sharing.</p>
+              
+              <button class="btn btn-large btn-success btn-download" id="downloadBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download Image</span>
+              </button>
+              
+              <button class="btn btn-link" id="startOverBtn">Frame another photo</button>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button class="btn btn-secondary" id="backTo3">Back to Adjustments</button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Premium Footer -->
+    <footer class="app-footer">
+      <div class="footer-powered">
+        <img src="logo.png" alt="RSC Manama Logo" class="footer-logo-img" />
+        <span>Powered by RSC Manama</span>
+      </div>
+      <p>&copy; 2026 Photo Frame Generator. All processing occurs locally. We never store your photos.</p>
+    </footer>
+  </div>
+
+  <!-- THANK YOU POPUP MODAL -->
+  <div class="modal-overlay" id="thankYouModal">
+    <div class="modal-card">
+      <div class="success-checkmark-wrapper">
+        <svg class="success-checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+          <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+      </div>
+      
+      <h2 class="modal-title">Thank You!</h2>
+      <p class="modal-text">Your framed image has been downloaded successfully. Thank you for using our service.</p>
+      
+      <button class="btn btn-primary btn-modal-close" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- Logic & Frames Modules -->
+  <script src="frames.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
